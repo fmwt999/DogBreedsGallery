@@ -7,6 +7,7 @@ import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.moshi.MoshiConverterFactory
+import com.example.dogbreedsgallery.BuildConfig
 
 object NetworkModule {
 
@@ -20,6 +21,14 @@ object NetworkModule {
 
     private val okHttpClient: OkHttpClient =
         OkHttpClient.Builder()
+            .addInterceptor { chain ->
+                val request = chain.request()
+                    .newBuilder()
+                    .addHeader("x-api-key", BuildConfig.DOG_API_KEY)
+                    .build()
+
+                chain.proceed(request)
+            }
             .addInterceptor(loggingInterceptor)
             .build()
 
