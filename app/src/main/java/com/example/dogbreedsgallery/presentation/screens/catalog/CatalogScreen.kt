@@ -33,7 +33,8 @@ fun CatalogScreen(
     uiState: BreedUiState,
     onSearchQueryChange: (String) -> Unit,
     onFavoriteClick: (Int, Boolean) -> Unit,
-    onRetry: () -> Unit
+    onRetry: () -> Unit,
+    onBreedClick: (Breed) -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -118,6 +119,9 @@ fun CatalogScreen(
                                     breed.id,
                                     !breed.isFavorite
                                 )
+                            },
+                            onBreedClick = {
+                                onBreedClick(breed)
                             }
                         )
                     }
@@ -138,10 +142,13 @@ fun CatalogScreen(
 @Composable
 private fun BreedCard(
     breed: Breed,
-    onFavoriteClick: () -> Unit
+    onFavoriteClick: () -> Unit,
+    onBreedClick: () -> Unit
 ) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onBreedClick),
         shape = RoundedCornerShape(16.dp)
     ) {
         Column {
