@@ -51,4 +51,12 @@ class BreedRepository(
     suspend fun updateFavorite(breedId: Int, isFavorite: Boolean) {
         breedDao.updateFavorite(breedId, isFavorite)
     }
+    suspend fun getBreedImages(breedId: Int): List<String> {
+        return dogApiService.getBreedImages(
+            breedId = breedId.toString(),
+            limit = 20
+        ).map { image ->
+            image.url
+        }
+    }
 }
