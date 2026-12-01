@@ -8,10 +8,13 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -24,6 +27,7 @@ import com.example.dogbreedsgallery.presentation.screens.catalog.CatalogScreen
 import com.example.dogbreedsgallery.presentation.screens.details.DetailsScreen
 import com.example.dogbreedsgallery.presentation.screens.favorites.FavoritesScreen
 import com.example.dogbreedsgallery.presentation.viewmodel.BreedDetailsViewModel
+import com.example.dogbreedsgallery.presentation.viewmodel.BreedUiEvent
 import com.example.dogbreedsgallery.presentation.viewmodel.BreedViewModel
 import com.example.dogbreedsgallery.presentation.viewmodel.FavoritesViewModel
 
@@ -50,6 +54,27 @@ fun AppNavigation() {
     val backStack = rememberNavBackStack(AppRoute.Catalog)
     val currentRoute = backStack.lastOrNull()
 
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    // Получение одноразовых событий от BreedViewModel
+    LaunchedEffect(breedViewModel) {
+        breedViewModel.events.collect { event ->
+            when (event) {
+                BreedUiEvent.RefreshSuccess -> {
+                    snackbarHostState.showSnackbar(
+                        message = "Каталог успешно обновлён"
+                    )
+                }
+
+                BreedUiEvent.RefreshError -> {
+                    snackbarHostState.showSnackbar(
+                        message = "Не удалось обновить каталог"
+                    )
+                }
+            }
+        }
+    }
+
     LaunchedEffect(currentRoute) {
         if (currentRoute is AppRoute.Details) {
             detailsViewModel.loadImages(currentRoute.breedId)
@@ -59,8 +84,12 @@ fun AppNavigation() {
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
+        snackbarHost = {
+            SnackbarHost(hostState = snackbarHostState)
+        },
         bottomBar = {
-            if (currentRoute is AppRoute.Catalog ||
+            if (
+                currentRoute is AppRoute.Catalog ||
                 currentRoute is AppRoute.Favorites
             ) {
                 NavigationBar(
@@ -121,7 +150,10 @@ fun AppNavigation() {
                                 breedViewModel.updateSearchQuery(it)
                             },
                             onFavoriteClick = { breedId, isFavorite ->
-                                breedViewModel.updateFavorite(breedId, isFavorite)
+                                breedViewModel.updateFavorite(
+                                    breedId,
+                                    isFavorite
+                                )
                             },
                             onRetry = {
                                 breedViewModel.refreshBreeds()
