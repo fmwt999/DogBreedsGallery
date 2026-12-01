@@ -1,7 +1,6 @@
 
 package com.example.dogbreedsgallery.presentation.screens.catalog
 
-import com.example.dogbreedsgallery.ui.theme.FavoriteColor
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,9 +19,11 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -31,7 +32,9 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.SubcomposeAsyncImage
 import com.example.dogbreedsgallery.domain.model.Breed
 import com.example.dogbreedsgallery.presentation.viewmodel.BreedUiState
+import com.example.dogbreedsgallery.ui.theme.FavoriteColor
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CatalogScreen(
     uiState: BreedUiState,
@@ -66,6 +69,7 @@ fun CatalogScreen(
             singleLine = true,
             shape = RoundedCornerShape(12.dp)
         )
+
         Button(
             onClick = onRetry,
             enabled = !uiState.isLoading,
@@ -80,65 +84,78 @@ fun CatalogScreen(
             )
         }
 
-        when {
-            uiState.isLoading && uiState.breeds.isEmpty() -> {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .weight(1f),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
-                }
-            }
-
-            uiState.errorMessage != null && uiState.breeds.isEmpty() -> {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .weight(1f),
-                    verticalArrangement = Arrangement.Center,
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(uiState.errorMessage)
-                    Button(onClick = onRetry) {
-                        Text("Повторить загрузку")
+        PullToRefreshBox(
+            isRefreshing = uiState.isLoading,
+            onRefresh = onRetry,
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
+        ) {
+            when {
+                uiState.isLoading && uiState.breeds.isEmpty() -> {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator(
+                            color = MaterialTheme.colorScheme.primary
+                        )
                     }
                 }
-            }
 
-            uiState.filteredBreeds.isEmpty() -> {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .weight(1f),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text("Породы не найдены")
+                uiState.errorMessage != null && uiState.breeds.isEmpty() -> {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(16.dp),
+                        verticalArrangement = Arrangement.Center,
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(uiState.errorMessage)
+
+                        Button(
+                            onClick = onRetry,
+                            modifier = Modifier.padding(top = 8.dp)
+                        ) {
+                            Text("Повторить загрузку")
+                        }
+                    }
                 }
-            }
 
-            else -> {
-                LazyVerticalGrid(
-                    columns = GridCells.Adaptive(minSize = 160.dp),
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .weight(1f),
-                    contentPadding = PaddingValues(vertical = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    items(
-                        items = uiState.filteredBreeds,
-                        key = { it.id }
-                    ) { breed ->
-                        BreedCard(
-                            breed = breed,
-                            onFavoriteClick = {
-                                onFavoriteClick(breed.id, !breed.isFavorite)
-                            },
-                            onBreedClick = { onBreedClick(breed) }
-                        )
+                uiState.filteredBreeds.isEmpty() -> {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text("Породы не найдены")
+                    }
+                }
+
+                else -> {
+                    LazyVerticalGrid(
+                        columns = GridCells.Adaptive(minSize = 160.dp),
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(vertical = 16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        items(
+                            items = uiState.filteredBreeds,
+                            key = { it.id }
+                        ) { breed ->
+                            BreedCard(
+                                breed = breed,
+                                onFavoriteClick = {
+                                    onFavoriteClick(
+                                        breed.id,
+                                        !breed.isFavorite
+                                    )
+                                },
+                                onBreedClick = {
+                                    onBreedClick(breed)
+                                }
+                            )
+                        }
                     }
                 }
             }
