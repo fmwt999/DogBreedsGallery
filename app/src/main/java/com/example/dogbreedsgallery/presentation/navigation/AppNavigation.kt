@@ -1,18 +1,24 @@
+
 package com.example.dogbreedsgallery.presentation.navigation
 
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.ui.Modifier
+import androidx.navigation3.runtime.NavEntry
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.ui.NavDisplay
 import com.example.dogbreedsgallery.di.AppDependencies
 import com.example.dogbreedsgallery.presentation.screens.catalog.CatalogScreen
 import com.example.dogbreedsgallery.presentation.screens.details.DetailsScreen
@@ -20,13 +26,9 @@ import com.example.dogbreedsgallery.presentation.screens.favorites.FavoritesScre
 import com.example.dogbreedsgallery.presentation.viewmodel.BreedDetailsViewModel
 import com.example.dogbreedsgallery.presentation.viewmodel.BreedViewModel
 import com.example.dogbreedsgallery.presentation.viewmodel.FavoritesViewModel
-import androidx.navigation3.runtime.NavEntry
-import androidx.navigation3.runtime.rememberNavBackStack
-import androidx.navigation3.ui.NavDisplay
 
 @Composable
 fun AppNavigation() {
-
     val context = LocalContext.current
 
     val breedViewModel: BreedViewModel = viewModel(
@@ -42,14 +44,10 @@ fun AppNavigation() {
     )
 
     val uiState by breedViewModel.uiState.collectAsStateWithLifecycle()
-
     val detailsUiState by detailsViewModel.uiState.collectAsStateWithLifecycle()
-
-    val favoriteBreeds by favoritesViewModel.favoriteBreeds
-        .collectAsStateWithLifecycle()
+    val favoriteBreeds by favoritesViewModel.favoriteBreeds.collectAsStateWithLifecycle()
 
     val backStack = rememberNavBackStack(AppRoute.Catalog)
-
     val currentRoute = backStack.lastOrNull()
 
     LaunchedEffect(currentRoute) {
@@ -60,12 +58,15 @@ fun AppNavigation() {
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
+        containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
             if (currentRoute is AppRoute.Catalog ||
                 currentRoute is AppRoute.Favorites
             ) {
-                NavigationBar {
-
+                NavigationBar(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    contentColor = MaterialTheme.colorScheme.primary
+                ) {
                     NavigationBarItem(
                         selected = currentRoute is AppRoute.Catalog,
                         onClick = {
@@ -75,7 +76,12 @@ fun AppNavigation() {
                             }
                         },
                         icon = { Text("🐕") },
-                        label = { Text("Каталог") }
+                        label = { Text("Каталог") },
+                        colors = NavigationBarItemDefaults.colors(
+                            selectedIconColor = MaterialTheme.colorScheme.primary,
+                            selectedTextColor = MaterialTheme.colorScheme.primary,
+                            indicatorColor = MaterialTheme.colorScheme.primaryContainer
+                        )
                     )
 
                     NavigationBarItem(
@@ -87,13 +93,17 @@ fun AppNavigation() {
                             }
                         },
                         icon = { Text("★") },
-                        label = { Text("Избранное") }
+                        label = { Text("Избранное") },
+                        colors = NavigationBarItemDefaults.colors(
+                            selectedIconColor = MaterialTheme.colorScheme.primary,
+                            selectedTextColor = MaterialTheme.colorScheme.primary,
+                            indicatorColor = MaterialTheme.colorScheme.primaryContainer
+                        )
                     )
                 }
             }
         }
     ) { innerPadding ->
-
         NavDisplay(
             backStack = backStack,
             modifier = Modifier.padding(innerPadding),
@@ -103,9 +113,7 @@ fun AppNavigation() {
                 }
             },
             entryProvider = { key ->
-
                 when (key) {
-
                     is AppRoute.Catalog -> NavEntry(key) {
                         CatalogScreen(
                             uiState = uiState,
@@ -113,18 +121,13 @@ fun AppNavigation() {
                                 breedViewModel.updateSearchQuery(it)
                             },
                             onFavoriteClick = { breedId, isFavorite ->
-                                breedViewModel.updateFavorite(
-                                    breedId,
-                                    isFavorite
-                                )
+                                breedViewModel.updateFavorite(breedId, isFavorite)
                             },
                             onRetry = {
                                 breedViewModel.refreshBreeds()
                             },
                             onBreedClick = { breed ->
-                                backStack.add(
-                                    AppRoute.Details(breed.id)
-                                )
+                                backStack.add(AppRoute.Details(breed.id))
                             }
                         )
                     }
@@ -133,14 +136,10 @@ fun AppNavigation() {
                         FavoritesScreen(
                             breeds = favoriteBreeds,
                             onBreedClick = { breed ->
-                                backStack.add(
-                                    AppRoute.Details(breed.id)
-                                )
+                                backStack.add(AppRoute.Details(breed.id))
                             },
                             onRemoveClick = { breedId ->
-                                favoritesViewModel.removeFromFavorites(
-                                    breedId
-                                )
+                                favoritesViewModel.removeFromFavorites(breedId)
                             }
                         )
                     }

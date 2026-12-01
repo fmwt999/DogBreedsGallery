@@ -1,5 +1,7 @@
+
 package com.example.dogbreedsgallery.presentation.screens.catalog
 
+import com.example.dogbreedsgallery.ui.theme.FavoriteColor
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,7 +16,9 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -43,12 +47,14 @@ fun CatalogScreen(
     ) {
         Text(
             text = "Галерея пород собак",
-            style = MaterialTheme.typography.headlineMedium
+            style = MaterialTheme.typography.headlineMedium,
+            color = MaterialTheme.colorScheme.primary
         )
 
         Text(
             text = "Найди своего любимого питомца",
             style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 4.dp, bottom = 16.dp)
         )
 
@@ -57,7 +63,8 @@ fun CatalogScreen(
             onValueChange = onSearchQueryChange,
             modifier = Modifier.fillMaxWidth(),
             label = { Text("Поиск породы") },
-            singleLine = true
+            singleLine = true,
+            shape = RoundedCornerShape(12.dp)
         )
 
         when {
@@ -68,7 +75,7 @@ fun CatalogScreen(
                         .weight(1f),
                     contentAlignment = Alignment.Center
                 ) {
-                    CircularProgressIndicator()
+                    CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                 }
             }
 
@@ -115,14 +122,9 @@ fun CatalogScreen(
                         BreedCard(
                             breed = breed,
                             onFavoriteClick = {
-                                onFavoriteClick(
-                                    breed.id,
-                                    !breed.isFavorite
-                                )
+                                onFavoriteClick(breed.id, !breed.isFavorite)
                             },
-                            onBreedClick = {
-                                onBreedClick(breed)
-                            }
+                            onBreedClick = { onBreedClick(breed) }
                         )
                     }
                 }
@@ -149,7 +151,11 @@ private fun BreedCard(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onBreedClick),
-        shape = RoundedCornerShape(16.dp)
+        shape = RoundedCornerShape(14.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column {
             SubcomposeAsyncImage(
@@ -161,7 +167,7 @@ private fun BreedCard(
                 contentScale = ContentScale.Crop,
                 loading = {
                     Box(
-                        modifier = Modifier.fillMaxSize(),
+                        Modifier.fillMaxSize(),
                         contentAlignment = Alignment.Center
                     ) {
                         CircularProgressIndicator()
@@ -169,7 +175,7 @@ private fun BreedCard(
                 },
                 error = {
                     Box(
-                        modifier = Modifier.fillMaxSize(),
+                        Modifier.fillMaxSize(),
                         contentAlignment = Alignment.Center
                     ) {
                         Text("Фото недоступно")
@@ -182,12 +188,14 @@ private fun BreedCard(
             ) {
                 Text(
                     text = breed.name,
-                    style = MaterialTheme.typography.titleMedium
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
 
                 Text(
                     text = breed.origin ?: "Происхождение неизвестно",
                     style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 4.dp)
                 )
 
@@ -195,14 +203,19 @@ private fun BreedCard(
                     onClick = onFavoriteClick,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = 8.dp)
+                        .padding(top = 8.dp),
+                    shape = RoundedCornerShape(10.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (breed.isFavorite) {
+                            FavoriteColor
+                        } else {
+                            MaterialTheme.colorScheme.primary
+                        }
+                    )
                 ) {
                     Text(
-                        if (breed.isFavorite) {
-                            "★ В избранном"
-                        } else {
-                            "☆ В избранное"
-                        }
+                        if (breed.isFavorite) "★ В избранном"
+                        else "☆ В избранное"
                     )
                 }
             }

@@ -1,3 +1,4 @@
+
 package com.example.dogbreedsgallery.presentation.screens.details
 
 import androidx.compose.foundation.layout.Arrangement
@@ -10,7 +11,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -21,6 +26,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import coil3.compose.SubcomposeAsyncImage
 import com.example.dogbreedsgallery.domain.model.Breed
+import com.example.dogbreedsgallery.ui.theme.FavoriteColor
 
 @Composable
 fun DetailsScreen(
@@ -32,9 +38,7 @@ fun DetailsScreen(
     val photos = (imageUrls.ifEmpty { listOf(breed.imageUrl) })
         .filter { it.isNotBlank() }
 
-    val pagerState = rememberPagerState(
-        pageCount = { photos.size }
-    )
+    val pagerState = rememberPagerState(pageCount = { photos.size })
 
     Column(
         modifier = Modifier
@@ -45,17 +49,27 @@ fun DetailsScreen(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Button(onClick = onBackClick) {
+            Button(
+                onClick = onBackClick,
+                shape = RoundedCornerShape(10.dp)
+            ) {
                 Text("Назад")
             }
 
-            Button(onClick = onFavoriteClick) {
-                Text(
-                    if (breed.isFavorite) {
-                        "★ В избранном"
+            Button(
+                onClick = onFavoriteClick,
+                shape = RoundedCornerShape(10.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = if (breed.isFavorite) {
+                        FavoriteColor
                     } else {
-                        "☆ В избранное"
+                        MaterialTheme.colorScheme.primary
                     }
+                )
+            ) {
+                Text(
+                    if (breed.isFavorite) "★ В избранном"
+                    else "☆ В избранное"
                 )
             }
         }
@@ -63,38 +77,45 @@ fun DetailsScreen(
         Text(
             text = breed.name,
             style = MaterialTheme.typography.headlineMedium,
+            color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.padding(top = 16.dp, bottom = 12.dp)
         )
 
         if (photos.isNotEmpty()) {
-            HorizontalPager(
-                state = pagerState,
+            Card(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(260.dp)
-            ) { page ->
-                SubcomposeAsyncImage(
-                    model = photos[page],
-                    contentDescription = "Фото породы ${breed.name}",
-                    modifier = Modifier.fillMaxSize(),
-                    contentScale = ContentScale.Crop,
-                    loading = {
-                        Box(
-                            modifier = Modifier.fillMaxSize(),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            CircularProgressIndicator()
+                    .height(260.dp),
+                shape = RoundedCornerShape(14.dp),
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+            ) {
+                HorizontalPager(
+                    state = pagerState,
+                    modifier = Modifier.fillMaxSize()
+                ) { page ->
+                    SubcomposeAsyncImage(
+                        model = photos[page],
+                        contentDescription = "Фото породы ${breed.name}",
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop,
+                        loading = {
+                            Box(
+                                Modifier.fillMaxSize(),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                CircularProgressIndicator()
+                            }
+                        },
+                        error = {
+                            Box(
+                                Modifier.fillMaxSize(),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text("Фото недоступно")
+                            }
                         }
-                    },
-                    error = {
-                        Box(
-                            modifier = Modifier.fillMaxSize(),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text("Фото недоступно")
-                        }
-                    }
-                )
+                    )
+                }
             }
 
             if (photos.size > 1) {
@@ -120,36 +141,19 @@ fun DetailsScreen(
         Text(
             text = "Характеристики",
             style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.padding(top = 24.dp, bottom = 12.dp)
         )
 
-        DetailItem(
-            title = "Происхождение",
-            value = breed.origin ?: "Не указано"
-        )
-
-        DetailItem(
-            title = "Продолжительность жизни",
-            value = breed.lifeSpan
-        )
-
-        DetailItem(
-            title = "Темперамент",
-            value = breed.temperament
-        )
-
-        DetailItem(
-            title = "Описание",
-            value = breed.description ?: "Описание отсутствует"
-        )
+        DetailItem("Происхождение", breed.origin ?: "Не указано")
+        DetailItem("Продолжительность жизни", breed.lifeSpan)
+        DetailItem("Темперамент", breed.temperament)
+        DetailItem("Описание", breed.description ?: "Описание отсутствует")
     }
 }
 
 @Composable
-private fun DetailItem(
-    title: String,
-    value: String
-) {
+private fun DetailItem(title: String, value: String) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -157,7 +161,8 @@ private fun DetailItem(
     ) {
         Text(
             text = title,
-            style = MaterialTheme.typography.titleSmall
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.primary
         )
 
         Text(
