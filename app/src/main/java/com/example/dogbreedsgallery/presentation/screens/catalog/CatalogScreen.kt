@@ -66,6 +66,19 @@ fun CatalogScreen(
             singleLine = true,
             shape = RoundedCornerShape(12.dp)
         )
+        Button(
+            onClick = onRetry,
+            enabled = !uiState.isLoading,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 8.dp),
+            shape = RoundedCornerShape(10.dp)
+        ) {
+            Text(
+                if (uiState.isLoading) "Загрузка..."
+                else "Обновить каталог"
+            )
+        }
 
         when {
             uiState.isLoading && uiState.breeds.isEmpty() -> {

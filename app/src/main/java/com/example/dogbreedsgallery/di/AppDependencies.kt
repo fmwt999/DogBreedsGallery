@@ -7,15 +7,25 @@ import com.example.dogbreedsgallery.data.repository.BreedRepository
 import com.example.dogbreedsgallery.presentation.viewmodel.BreedViewModel
 import com.example.dogbreedsgallery.presentation.viewmodel.BreedDetailsViewModel
 import com.example.dogbreedsgallery.presentation.viewmodel.FavoritesViewModel
+import com.example.dogbreedsgallery.data.local.LocalDataSource
+import com.example.dogbreedsgallery.data.remote.RemoteDataSource
 
 object AppDependencies {
 
     fun provideBreedRepository(context: Context): BreedRepository {
         val database = DatabaseModule.getDatabase(context)
 
+        val localDataSource = LocalDataSource(
+            database.breedDao()
+        )
+
+        val remoteDataSource = RemoteDataSource(
+            NetworkModule.dogApiService
+        )
+
         return BreedRepository(
-            breedDao = database.breedDao(),
-            dogApiService = NetworkModule.dogApiService
+            localDataSource = localDataSource,
+            remoteDataSource = remoteDataSource
         )
     }
 
